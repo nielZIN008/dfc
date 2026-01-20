@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulário Defesa Civil Itaiópolis</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f4f8;
+    margin: 0;
+    padding: 0;
+  }
+  .container {
+    max-width: 650px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+  }
+  h1 {
+    text-align: center;
+    color: #1E3A5F;
+    margin-bottom: 30px;
+  }
+  label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+    color: #1E3A5F;
+  }
+  input, textarea, select, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+    box-sizing: border-box;
+  }
+  textarea { resize: vertical; }
+  button {
+    background-color: #D32F2F;
+    color: white;
+    border: none;
+    cursor: pointer;
+    margin-top: 20px;
+    font-size: 18px;
+    transition: background-color 0.3s;
+  }
+  button:hover {
+    background-color: #B71C1C;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Formulário de Atendimento</h1>
+
+  <form id="formAtendimento">
+    <label>Data de atendimento:</label>
+    <input type="date" id="dataAtendimento" required>
+
+    <label>Data do evento:</label>
+    <input type="date" id="dataEvento" required>
+
+    <label>Nome e sobrenome:</label>
+    <input type="text" id="nome" placeholder="Digite o nome completo" required>
+
+    <label>Qual é a necessidade/ocorrido:</label>
+    <textarea id="necessidade" rows="4" placeholder="Descreva a necessidade ou ocorrência" required></textarea>
+
+    <label>Local e ponto de referência:</label>
+    <input type="text" id="local" placeholder="Digite o local e ponto de referência" required>
+
+    <label>Número de telefone para contato:</label>
+    <input type="tel" id="telefone" placeholder="Digite o telefone" required>
+
+    <label>Atendimento realizado por:</label>
+    <select id="responsavel" required>
+      <option value="">Selecione</option>
+      <option value="Nathaniel">Nathaniel</option>
+      <option value="Guilherme">Guilherme</option>
+    </select>
+
+    <button type="button" onclick="gerarPDF()">Gerar PDF</button>
+  </form>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+  // Define a data de hoje automaticamente
+  const dataHoje = new Date().toISOString().split('T')[0];
+  document.getElementById('dataAtendimento').value = dataHoje;
+
+  function gerarPDF() {
+    const { jsPDF } = window.jspdf;
+
+    const dataAtendimento = document.getElementById('dataAtendimento').value;
+    const dataEvento = document.getElementById('dataEvento').value;
+    const nome = document.getElementById('nome').value;
+    const necessidade = document.getElementById('necessidade').value;
+    const local = document.getElementById('local').value;
+    const telefone = document.getElementById('telefone').value;
+    const responsavel = document.getElementById('responsavel').value;
+
+    if (!dataAtendimento || !dataEvento || !nome || !necessidade || !local || !telefone || !responsavel) {
+      alert("Por favor, preencha todos os campos.");
+      return;
+    }
+
+    const doc = new jsPDF({ unit: "pt" });
+
+    // Cabeçalho azul escuro
+    doc.setFillColor(30, 58, 95); // azul escuro
+    doc.rect(0, 0, 595, 80, "F"); // cabeçalho preenchido
+
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(18);
+    doc.text("Defesa Civil de Itaiópolis - SC", 40, 50);
+
+    doc.setFontSize(12);
+    doc.setTextColor(0, 0, 0);
+    doc.setLineHeightFactor(1.5);
+
+    const texto = `
+Relatório de Atendimento
+
+No dia ${dataAtendimento}, foi atendido(a) senhor(a) ${nome} em decorrência de ocorrência/necessidade de:
+"${necessidade}".
+
+    Dados do Evento:
+- Data do evento: ${dataEvento}
+- Local e ponto de referência: ${local}
+- Telefone para contato: ${telefone}
+
+Atendimento realizado por: ${responsavel}
+
+______________________________________________________________
+
+Este documento é gerado eletronicamente e segue os padrões de relatório da Defesa Civil.
+    `;
+
+    doc.text(texto, 40, 110, { maxWidth: 520 });
+
+    doc.save(`Relatorio_Defesa_Civil_${nome.replace(/ /g, "_")}.pdf`);
+  }
+</script>
+
+</body>
+</html>
